@@ -2,11 +2,11 @@
 
 | Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
 |---|---|
-| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | _(điền)_ |
-| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | _(điền)_ |
-| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | _(điền)_ |
-| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | _(điền)_ |
-| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | _(điền)_ |
-| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | _(điền)_ |
+| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | Fork: `https://github.com/AnhQuanHANU/K5-L3B-Track3-Day22-NguyenAnhQuan-2A202603892-PostTrainingRL`, môi trường CPU (Windows, chưa chạy GPU), Python 3.12.16, TRL 1.19.0 (theo `requirements-gpu.txt`). |
+| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | Đã chạy `python run.py make-data`, sinh `results/data/manifest.json` với split theo họ bài (`train_pool`, `dev`, `heldout`) và lọc 240 ID có `1 <= c <= 7` cân bằng theo họ (`per_family=True`) cho DAPO. |
+| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | `CHƯA ĐO` (chưa có run GPU trên Colab/Kaggle). Về mặt lý thuyết, `num_iterations=2` giúp tái sử dụng rollout 2 lần trên mỗi batch sinh để tăng hiệu quả mẫu, kết hợp `DynamicSampler` loại bỏ các nhóm zero-std. |
+| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | Đã thiết lập 5 ngưỡng trong `ACCEPTANCE.yaml`: `min_delta_pass_at_1: 0.03`, `min_ci_lower_pass_at_1: 0.0`, `min_delta_pass_at_4: 0.02`, `min_format_rate: 0.90`, `max_family_drop_pass_at_1: 0.05`. Bảng so sánh 3 checkpoint, CI và quyết định: `CHƯA ĐO` (cần run GPU). Giới hạn của CI: phụ thuộc cỡ mẫu và giả định độc lập giữa các ID; khi hai model khác nhau nhiều yếu tố cùng lúc (dữ liệu, loss, clip, mask, reward) thì không thể quy kết nguyên nhân cho từng yếu tố riêng lẻ. |
+| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | Đã cài đặt `false_positive_rates` và `inflation_by_family` trong `rlvr/hacking.py`. Exploit mới (`NEW_EXPLOIT` trong `student_tests/test_reward_regression.py`): `"Tính toán xong.\nĐáp số: 12."` (có dấu chấm sau số nguyên ở dòng cuối) — `weak_verifier` chấm `1.0`, `verify_final_line` chấm `0.0`. Cách vá: giữ nguyên regex khớp toàn dòng `Đáp số: (0|-?[1-9][0-9]*)` không cho phép ký tự thừa sau số nguyên. Ví dụ câu trả lời đúng vẫn được chấm đúng: `"Tồn ròng là 12.\nĐáp số: 12"` với `answer="12"`, `truncated=False` -> `1.0`. |
+| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | Không làm |
 
 Nếu chưa có run GPU, ghi `CHƯA ĐO` ở các mục cần số liệu và nêu lý do. Với mỗi kết quả định lượng, chỉ rõ nguồn, đơn vị và mẫu số.
